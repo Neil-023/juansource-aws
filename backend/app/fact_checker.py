@@ -59,25 +59,37 @@ def _run_tavily_search(search: TavilyClient, query: str, max_results: int = 10):
     return filter_allowed_source_results(results)
 
 
-def _format_search_results(results) -> str:
+def _format_search_results(
+    results,
+    max_items: int = 8,
+    max_snippet_chars: int = 300,
+    max_total_chars: int = 2400,
+) -> str:
     if isinstance(results, str):
-        return results[:3000]
+        return results[:max_total_chars]
     if isinstance(results, list):
         chunks = []
-        for idx, item in enumerate(results[:10], start=1):
+        total_len = 0
+        for idx, item in enumerate(results[:max_items], start=1):
             if not isinstance(item, dict):
                 continue
-            title = item.get("title") or "Untitled"
-            url = item.get("url") or item.get("link") or ""
-            snippet = (
+            title = (item.get("title") or "Untitled").strip()
+            url = (item.get("url") or item.get("link") or "").strip()
+            raw_snippet = (
                 item.get("content")
                 or item.get("snippet")
                 or item.get("description")
                 or ""
-            )[:500]
-            chunks.append(f"{idx}. {title}\nURL: {url}\nSummary: {snippet}")
+            )
+            cleaned_snippet = re.sub(r"\s+", " ", raw_snippet).strip()[:max_snippet_chars]
+            entry = f"{idx}. {title}\nURL: {url}\nSummary: {cleaned_snippet}"
+            sep_len = 2 if chunks else 0
+            if total_len + sep_len + len(entry) > max_total_chars:
+                break
+            chunks.append(entry)
+            total_len += sep_len + len(entry)
         return "\n\n".join(chunks)
-    return str(results)
+    return str(results)[:max_total_chars]
 
 class _NativeGeminiClient:
     def __init__(self, api_key: str, model_name: str, temperature: float):
@@ -125,6 +137,7 @@ def _ensure_llm() -> object:
             model=model_name,
             temperature=temperature,
             google_api_key=api_key or None,
+            transport="rest",
             timeout=45,
             max_retries=1,
         )
@@ -212,7 +225,7 @@ def run_fact_check(claim: str):
     try:
         search = _ensure_tavily_search()
         print("2. Performing Tavily Search...")
-        search_results = _run_tavily_search(search, claim, max_results=10)
+        search_results = _run_tavily_search(search, claim, max_results=8)
         print("3. Evidence retrieved.")
     except Exception as e:
         print(f"Error during Tavily Search: {e}")
