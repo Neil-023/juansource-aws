@@ -125,6 +125,8 @@ def _ensure_llm() -> object:
             model=model_name,
             temperature=temperature,
             google_api_key=api_key or None,
+            timeout=45,
+            max_retries=1,
         )
     else:
         _llm = _NativeGeminiClient(

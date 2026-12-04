@@ -73,7 +73,7 @@ async def startup_event():
 
 @app.post("/fact-check", response_model=FactCheckResponse, dependencies=[Depends(enforce_prompt_guard)])
 @app.post("/api/fact-check", response_model=FactCheckResponse, dependencies=[Depends(enforce_prompt_guard)])
-async def fact_check_endpoint(request: ClaimRequest):
+def fact_check_endpoint(request: ClaimRequest):
     result = run_fact_check(request.claim)
     if "error" in result:
         raise HTTPException(status_code=500, detail=result["error"])

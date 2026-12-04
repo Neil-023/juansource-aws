@@ -38,8 +38,7 @@ def _min_similarity() -> float:
 
 
 def _embedding_model() -> str:
-    return os.getenv("SEMANTIC_CACHE_EMBEDDING_MODEL", "models/text-embedding-004").strip()
-
+    return os.getenv("SEMANTIC_CACHE_EMBEDDING_MODEL", "models/gemini-embedding-001").strip()
 
 def _max_claim_length() -> int:
     try:
@@ -83,7 +82,7 @@ def get_claim_embedding(claim: str) -> list[float]:
         text = text[:max_len]
 
     embedder = _ensure_embedder()
-    vector = embedder.embed_query(text)
+    vector = embedder.embed_query(text, output_dimensionality=768)
     if not vector:
         raise RuntimeError("Failed to generate claim embedding.")
     return [float(value) for value in vector]
