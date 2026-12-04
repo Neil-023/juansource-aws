@@ -166,7 +166,8 @@ def lookup_semantic_cache(claim_embedding: list[float]) -> Optional[dict[str, An
     if not row:
         return None
 
-    distance = float(row.get("distance") or 1.0)
+    raw_distance = row.get("distance")
+    distance = 1.0 if raw_distance is None else float(raw_distance)
     similarity = 1.0 - distance
     if similarity < min_similarity:
         return None
