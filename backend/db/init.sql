@@ -14,9 +14,8 @@ CREATE TABLE IF NOT EXISTS semantic_cache (
 CREATE INDEX IF NOT EXISTS idx_semantic_cache_created_at
     ON semantic_cache (created_at DESC);
 
-CREATE INDEX IF NOT EXISTS idx_semantic_cache_embedding
-    ON semantic_cache USING ivfflat (claim_embedding vector_cosine_ops)
-    WITH (lists = 100);
+CREATE INDEX IF NOT EXISTS idx_semantic_cache_embedding_hnsw
+    ON semantic_cache USING hnsw (claim_embedding vector_cosine_ops);
 
 CREATE TABLE IF NOT EXISTS daily_prompt_usage (
     id BIGSERIAL PRIMARY KEY,

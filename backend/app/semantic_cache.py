@@ -121,11 +121,11 @@ def initialize_semantic_cache_schema() -> None:
                     ON semantic_cache (created_at DESC);
                 """
             )
+            cur.execute("DROP INDEX IF EXISTS idx_semantic_cache_embedding;")
             cur.execute(
                 """
-                CREATE INDEX IF NOT EXISTS idx_semantic_cache_embedding
-                    ON semantic_cache USING ivfflat (claim_embedding vector_cosine_ops)
-                    WITH (lists = 100);
+                CREATE INDEX IF NOT EXISTS idx_semantic_cache_embedding_hnsw
+                    ON semantic_cache USING hnsw (claim_embedding vector_cosine_ops);
                 """
             )
         conn.commit()
